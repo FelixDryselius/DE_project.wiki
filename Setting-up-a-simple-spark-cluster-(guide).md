@@ -1,7 +1,7 @@
 
 ***
 ## Intro and architectural overview
-This is a non-optimized cluster that requires you to assign public IPs (floating IP) to both the master and the worker, furthermore the VMs will be initialized by hand and you have to update them both manually. 
+This is a non-optimized cluster that requires you to assign public IPs (floating IP) to both the master and the worker, furthermore the VMs will be initialized by hand and you have to update them both manually. This wiki page is based on the following [GUIDE](https://medium.com/codex/setup-a-spark-cluster-step-by-step-in-10-minutes-922c06f8e2b1)
 
 ### Step 1
 Create two VMs, 
@@ -46,9 +46,11 @@ On your master VM you have to add some configuration. Do this by running the fol
 
 ### Step 5
 Login to your master node VM and start the Spark master by typing:
+
     start-master.sh
 
 Then, login to your worker node VM and start the Spark worker by typing (replace with your IP):
+
     start-worker.sh spark://<MASTER_NODE_PRIVATE_IP>:7077
 
-You should now be able to go to a browser in your local machine and type `localhost:8080` and you should see the cluster with one worker attached.
+You should now be able to go to a browser in your local machine and type **localhost:8080** and you should see the cluster with one worker attached.
