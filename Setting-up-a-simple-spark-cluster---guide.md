@@ -1,5 +1,3 @@
-## A guide on how to create a basic spark cluster
-
 ## Intro and architectural overview
 This is a non-optimized cluster that requires you to assign public IPs (floating IP) to both the master and the worker, furthermore the VMs will be initialized by hand and you have to update them both manually. 
 
