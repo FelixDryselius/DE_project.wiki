@@ -1,6 +1,6 @@
 ## How to tart and stop the cluster 
 
-There are scripts that can start and stop the Spark in the following folder `/usr/local/spark/sbin/`
+There are scripts that can start and stop the Spark cluster from the master VM in the following folder `/usr/local/spark/sbin/`
 
 To stop the cluster just run `stop-all.sh`
 
