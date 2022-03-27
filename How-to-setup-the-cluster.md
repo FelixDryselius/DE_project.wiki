@@ -66,29 +66,52 @@ On your local machine edit the `~/.ssh/config` file with the information below. 
 ### Creating access with SSH
 Edit the [host file](https://github.com/FelixDryselius/DE_project/blob/master/felix_test_area/hosts) in this repo so that the IP addresses corresponds to your IP addresses.
 
-Send this file to the driver using your private key and move it to /etc/hosts using `sudo mv ~/hosts /etc/hosts`
+Repeat the following for all the VMs:
+* Send that file to the driver VM using your private key `scp -i <PATH_TO_KEY> <SOURCE_OF_FILE> ubuntu@<PUBLIC_IP_OF_VM>:~/` and move the 'hosts' file using `sudo mv ~/hosts /etc/hosts`
+* Go to `~/.ssh` and run `ssh-keygen -t ed25519 -C "<APPROPRIATE_NAME_FOR_KEY>"` for each VM you have, change the comment and name so you know which is which.
+* Add the appropriate public keys to the `authorized_keys` file so that you can login to all of the VMs using `ssh`
+* Change the `~/.ssh/config` file so that it looks something like the example below
+
+`~/.ssh/config` Example:
+
+    #Driver VM
+    Host <DRIVER_VM_PRIVATE_IP>
+      User ubuntu
+      IdentityFile <PATH_TO_KEY>
+
+    #master VM
+    Host <master_VM_PRIVATE_IP>
+      User ubuntu
+      IdentityFile <PATH_TO_KEY>
+
+    #worker2 VM
+    Host <worker1_VM_PRIVATE_IP>
+      User ubuntu
+      IdentityFile <PATH_TO_KEY>
+
+    #worker2 VM
+    Host <worker2_VM_PRIVATE_IP>
+      User ubuntu
+      IdentityFile <PATH_TO_KEY>
 
 
+### Spark configuration 
+On your master VM and the two worker VMs you have to add some Spark configuration. Do the following:
 
-Send the `init_and_install_spark.sh` file to your VMs and then run the code to install everything that is needed (this might take a while). If you want to know how the `init_and_install_spark.sh` file works, please see the comments in it.
+Manually add/fix the following where appropriate to `/usr/local/spark/conf/spark-env.sh`:
+* `export SPARK_MASTER_HOST='<MASTER-IP>'`
+* `export JAVA_HOME=<Path_of_JAVA_installation>`
+* other non-obligatory settings 
 
-Link to [`init_and_install_spark.sh`](https://github.com/FelixDryselius/DE_project/blob/felix/felix_test_area/init_and_install_spark.sh)
+Please note that these changes will affect the local machine.
 
-On your local machine run the following command to transfer the `init_and_install_spark.sh` file to your VMs using:
+For the **Spark master VM** you also have to add the following to the `/usr/local/spark/conf/workers` file:
+* `worker1`
+* `worker2`
 
-`scp -i <PATH_TO_KEY> <SOURCE_OF_FILE> ubuntu@<PUBLIC_IP_OF_VM>:~/`
+This will tell the spark scripts what workers to start.
 
-Then log in to your VMs and run the script using:
-
-`. init_and_install_spark.sh`
-
-### Step 4
-On your master VM you have to add some configuration. Do this by running the following code (replace with your IP):
-
-    touch /opt/spark/conf/spark-env.sh
-    echo "SPARK_MASTER_HOST=<SPARK_MASTER_PRIVATE_IP>" >> /opt/spark/conf/spark-env.sh
-
-### Step 5
+### MongoDB configuration
 Login to your master node VM and start the Spark master by typing:
 
     start-master.sh
