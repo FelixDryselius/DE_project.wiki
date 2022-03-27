@@ -5,7 +5,7 @@
 ## Intro:
 This page will instruct you in how to build the following cluster. The setup is not perfected and some aspects must be initiated by hand.
 
-### Create the VMs needed for the setup
+## Create the VMs needed for the setup
 **The driver**
 * Do not add separate volumes 
 * Add "default security group" and a group that exposes port [27017, 27018, 27019] (default MongoDB ports)
@@ -29,7 +29,7 @@ This page will instruct you in how to build the following cluster. The setup is 
 * Use the rest of the standard settings
 * Add the configuration file [worker_config.yaml](https://github.com/FelixDryselius/DE_project/blob/master/felix_test_area/Cloud-init_files_and_more/worker_config.yaml)
 
-### Edit your local machines config file
+## Edit your local machines config file
 On your local machine edit the `~/.ssh/config` file with the information below. This will ensure that you can login to them by just using `ssh <PUBLIC_IP>`.
  
     # Driver VM
@@ -63,7 +63,7 @@ On your local machine edit the `~/.ssh/config` file with the information below. 
       LocalForward 4060 localhost:4060
 
 
-### Creating access with SSH
+## Creating access with SSH
 Edit the [host file](https://github.com/FelixDryselius/DE_project/blob/master/felix_test_area/hosts) in this repo so that the IP addresses corresponds to your IP addresses.
 
 Repeat the following for all the VMs:
@@ -95,7 +95,7 @@ Repeat the following for all the VMs:
       IdentityFile <PATH_TO_KEY>
 
 
-### Spark configuration 
+## Spark configuration 
 On your master VM and the two worker VMs you have to add some Spark configuration. Do the following:
 
 Manually add/fix the following where appropriate to `/usr/local/spark/conf/spark-env.sh`:
@@ -111,7 +111,30 @@ For the **Spark master VM** you also have to add the following to the `/usr/loca
 
 This will tell the spark scripts what workers to start.
 
-### MongoDB configuration
+## MongoDB configuration
+#### On the driver VM edit the `/etc/mongod.conf` file to have the following
+    ...
+    replication:
+      replSetName: "config"
+
+    sharding:
+      clusterRole: configsvr
+    ...
+Then use the following command to start the service `sudo systemctl restart mongod` and type `rs.initiate()` to initiate it as a replica set
+
+#### On the worker VMs edit the `/etc/mongod.conf` file to have the following
+    ...
+    replication:
+      replSetName: "shard1" <OR 'shard2' DEPENDING ON WHAT WORKER YOU ARE ON>
+
+    sharding:
+      clusterRole: shardsvr
+    ...
+Then use the following command to start the service `sudo systemctl restart mongod` and type `rs.initiate()` to initiate it as a replica set
+
+
+## next 
+
 Login to your master node VM and start the Spark master by typing:
 
     start-master.sh
